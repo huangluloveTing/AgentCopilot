@@ -6,10 +6,22 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w apps/desktop",
-    "server": "cd apps/server && bun run dev",
-    "build": "npm run build -w apps/desktop",
-    "check": "npm run check -w apps/desktop && cd apps/server && bun run check",
-    "clean": "rm -rf apps/desktop/dist apps/desktop/node_modules apps/server/node_modules node_modules"
+    "setup": "npm install && cd apps/server && bun install",
+    "dev": "concurrently -n server,desktop -c blue,green \"npm run server:dev\" \"npm run desktop:dev\"",
+    "desktop:dev": "cd apps/desktop && npm run dev",
+    "server:dev": "cd apps/server && bun run dev",
+    "tauri:dev": "cd apps/desktop && cargo tauri dev",
+    "tauri:build": "cd apps/desktop && cargo tauri build",
+    "desktop:build": "cd apps/desktop && npm run build",
+    "check": "concurrently -n shared,desktop,server,rust \"npm run shared:check\" \"npm run desktop:check\" \"npm run server:check\" \"npm run rust:check\"",
+    "shared:check": "cd packages/shared && npx tsc --noEmit",
+    "desktop:check": "cd apps/desktop && npm run check",
+    "server:check": "cd apps/server && bun run check",
+    "rust:check": "cd apps/desktop/src-tauri && cargo check",
+    "clean": "rm -rf apps/desktop/dist apps/desktop/node_modules apps/server/node_modules node_modules apps/desktop/src-tauri/target",
+    "preview": "cd apps/desktop && npm run build && npm run preview"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
   }
 }
