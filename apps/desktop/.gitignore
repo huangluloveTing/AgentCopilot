@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+.svelte-kit/
+!.vscode/
+.DS_Store
+*.local
+*.log
+.env
+.env.*
