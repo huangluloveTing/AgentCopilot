@@ -15,7 +15,7 @@ export async function getProfiles(): Promise<LLMProfile[]> {
   const config = await getConfig();
   return config.profiles.map((p) => ({
     ...p,
-    apiKey: p.apiKey, // Don't leak resolved key
+    apiKey: p.apiKey,
   }));
 }
 
@@ -35,25 +35,79 @@ export async function setActiveProfile(profileId: string): Promise<void> {
   await saveConfig(config);
 }
 
+export async function createProfile(profile: Omit<LLMProfile, "id"> & { id?: string }): Promise<LLMProfile> {
+  const config = await getConfig();
+  const id = profile.id || `profile-${Date.now()}`;
+
+  const newProfile: LLMProfile = {
+    ...profile,
+    id,
+    provider: profile.provider,
+    apiKey: profile.apiKey,
+    baseUrl: profile.baseUrl,
+    model: profile.model,
+    label: profile.label,
+  };
+
+  config.profiles.push(newProfile);
+
+  // First profile automatically becomes active
+  if (config.profiles.length === 1) {
+    config.activeProfile = id;
+    newProfile.default = true;
+  }
+
+  await saveConfig(config);
+  return newProfile;
+}
+
+export async function updateProfile(id: string, updates: Partial<Omit<LLMProfile, "id">>): Promise<LLMProfile> {
+  const config = await getConfig();
+  const idx = config.profiles.findIndex((p) => p.id === id);
+  if (idx === -1) {
+    throw new Error(`Profile "${id}" not found`);
+  }
+
+  config.profiles[idx] = {
+    ...config.profiles[idx]!,
+    ...updates,
+    id, // id is immutable
+  };
+
+  await saveConfig(config);
+  return config.profiles[idx]!;
+}
+
+export async function deleteProfile(id: string): Promise<void> {
+  const config = await getConfig();
+  const idx = config.profiles.findIndex((p) => p.id === id);
+  if (idx === -1) {
+    throw new Error(`Profile "${id}" not found`);
+  }
+
+  config.profiles.splice(idx, 1);
+
+  // If deleted profile was active, switch to first available
+  if (config.activeProfile === id) {
+    config.activeProfile = config.profiles[0]?.id || "";
+  }
+
+  await saveConfig(config);
+}
+
 export async function getResolvedApiKey(profile: LLMProfile): Promise<string> {
   return resolveApiKey(profile.apiKey);
 }
 
-/**
- * Creates an LLM client for the active profile.
- * Phase 2: 将对接 @anthropic-ai/sdk 和 openai SDK
- */
 export async function createLLMClient() {
   const profile = await getActiveProfile();
   if (!profile) {
-    throw new Error("No LLM profile configured");
+    throw new Error("No LLM profile configured. Please add one in Settings.");
   }
-  // Phase 2: SDK client 将在后续阶段使用 apiKey
   void await getResolvedApiKey(profile);
 
   return {
     profile,
-    // Phase 2: return actual SDK client
     async chat(messages: { role: string; content: string }[]) {
       return {
         role: "assistant" as const,

@@ -1,22 +1,49 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { sendChatMessage, saveDocument } from "../../api/client";
+import { sendChatMessage, saveDocument, fetchProfiles } from "../../api/client";
 import type { ChatMessage, SuggestedDoc } from "../../types";
 import { ConfirmCard } from "./ConfirmCard";
 
-export function ChatPanel() {
+interface Props {
+  onNavigateToSettings: () => void;
+}
+
+export function ChatPanel({ onNavigateToSettings }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [currentDoc, setCurrentDoc] = useState<SuggestedDoc | null>(null);
+  const [showGating, setShowGating] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, currentDoc]);
+  }, [messages, currentDoc, showGating]);
+
+  // Check profiles on mount
+  useEffect(() => {
+    checkProfiles();
+  }, []);
+
+  async function checkProfiles(): Promise<boolean> {
+    try {
+      const res = await fetchProfiles();
+      return res.success && res.data && res.data.length > 0;
+    } catch {
+      return false;
+    }
+  }
 
   const send = useCallback(async () => {
     const text = input.trim();
     if (!text || loading) return;
+
+    // Profile gating: check before sending
+    const profileOk = await checkProfiles();
+    if (!profileOk) {
+      setShowGating(true);
+      return;
+    }
+    setShowGating(false);
 
     const userMsg: ChatMessage = { id: Date.now().toString(), role: "user", content: text };
     setMessages((prev) => [...prev, userMsg]);
@@ -98,7 +125,7 @@ export function ChatPanel() {
       </header>
 
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-        {messages.length === 0 && (
+        {messages.length === 0 && !showGating && (
           <div className="text-center text-[var(--color-text-muted)] mt-20">
             <p className="text-lg font-medium">AgentCopilot</p>
             <p className="text-sm mt-2">开始对话，知识会被自动沉淀为文档</p>
@@ -110,6 +137,27 @@ export function ChatPanel() {
             </div>
           </div>
         )}
+
+        {/* Gating prompt */}
+        {showGating && (
+          <div className="flex justify-center mt-8">
+            <div className="max-w-md rounded-lg border border-[var(--color-accent)] bg-[var(--color-accent)]/5 p-6 text-center space-y-3">
+              <p className="text-sm font-medium">
+                尚未配置 LLM 模型，请在设置中添加
+              </p>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                需要先配置一个大模型 API 才能开始对话
+              </p>
+              <button
+                className="inline-block rounded bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)] transition-colors cursor-pointer"
+                onClick={onNavigateToSettings}
+              >
+                前往设置
+              </button>
+            </div>
+          </div>
+        )}
+
         {messages.map((m) => (
           <div
             key={m.id}

@@ -23,7 +23,7 @@ export async function createLLMClient(): Promise<LLMClient> {
   const { getActiveProfile, getResolvedApiKey } = await import("./index");
   const profile = await getActiveProfile();
   if (!profile) {
-    throw new Error("No LLM profile configured. Go to Settings to add one.");
+    throw new Error("No LLM profile configured. Please add one in Settings.");
   }
 
   const resolvedKey = await getResolvedApiKey(profile);

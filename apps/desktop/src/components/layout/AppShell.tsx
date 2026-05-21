@@ -28,6 +28,10 @@ export function AppShell() {
     setRightTab("preview");
   }, []);
 
+  const handleNavigateToSettings = useCallback(() => {
+    setRightTab("settings");
+  }, []);
+
   return (
     <div className="flex h-full w-full">
       {/* Left: Document Tree */}
@@ -37,7 +41,7 @@ export function AppShell() {
 
       {/* Center: Chat */}
       <main className="flex flex-1 flex-col min-w-0">
-        <ChatPanel />
+        <ChatPanel onNavigateToSettings={handleNavigateToSettings} />
       </main>
 
       {/* Right: Preview or Settings */}

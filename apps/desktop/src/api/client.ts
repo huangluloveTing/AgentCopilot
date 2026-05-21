@@ -107,3 +107,57 @@ export async function fetchProfiles() {
   const res = await fetch(`${AGENT_SERVER_URL}/profiles`);
   return res.json();
 }
+
+export async function fetchActiveProfile() {
+  const res = await fetch(`${AGENT_SERVER_URL}/profiles/active`);
+  return res.json();
+}
+
+export async function createProfile(profile: {
+  label: string;
+  provider: string;
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+}) {
+  const res = await fetch(`${AGENT_SERVER_URL}/profiles`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(profile),
+  });
+  return res.json();
+}
+
+export async function updateProfile(
+  id: string,
+  updates: Partial<{
+    label: string;
+    provider: string;
+    apiKey: string;
+    baseUrl: string;
+    model: string;
+  }>
+) {
+  const res = await fetch(`${AGENT_SERVER_URL}/profiles/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(updates),
+  });
+  return res.json();
+}
+
+export async function deleteProfile(id: string) {
+  const res = await fetch(`${AGENT_SERVER_URL}/profiles/${id}`, {
+    method: "DELETE",
+  });
+  return res.json();
+}
+
+export async function setActiveProfile(profileId: string) {
+  const res = await fetch(`${AGENT_SERVER_URL}/profiles/active`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profileId }),
+  });
+  return res.json();
+}
