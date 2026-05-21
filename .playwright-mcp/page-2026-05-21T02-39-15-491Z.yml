@@ -1,0 +1,40 @@
+- generic [ref=e4]:
+  - complementary [ref=e5]:
+    - generic [ref=e7]:
+      - strong [ref=e10]: 知识库
+      - generic [ref=e11]:
+        - generic [ref=e12]:
+          - img "search" [ref=e14]:
+            - img [ref=e15]
+          - textbox "搜索文档..." [ref=e17]
+        - generic [ref=e19]:
+          - generic [ref=e20] [cursor=pointer]: 全部
+          - generic [ref=e21] [cursor=pointer]: note
+          - generic [ref=e22] [cursor=pointer]: spec
+          - generic [ref=e23] [cursor=pointer]: decision
+          - generic [ref=e24] [cursor=pointer]: research
+          - generic [ref=e25] [cursor=pointer]: daily
+      - generic [ref=e27]:
+        - img "No data" [ref=e29]
+        - generic [ref=e35]: 暂无文档
+  - main [ref=e36]:
+    - generic [ref=e37]:
+      - strong [ref=e40]: AgentCopilot
+      - generic [ref=e42]:
+        - strong [ref=e44]: AgentCopilot
+        - text: 开始对话，知识会被自动沉淀为文档
+        - generic [ref=e46]:
+          - text: /save <type> — 手动保存文档
+          - text: /research — 启动调研
+          - text: /review — 代码审查
+          - text: /translate — 翻译文本
+      - generic [ref=e48]:
+        - textbox "输入消息... Enter 发送，Shift+Enter 换行" [ref=e49]
+        - button "发 送" [disabled] [ref=e50]:
+          - generic: 发 送
+  - complementary [ref=e51]:
+    - generic [ref=e53]:
+      - generic [ref=e54]:
+        - button "文档预览" [ref=e55] [cursor=pointer]
+        - button "设置" [ref=e56] [cursor=pointer]
+      - generic [ref=e59]: 选择文件以预览

@@ -16,8 +16,9 @@ interface APICallbacks {
 export async function sendChatMessage(
   messages: { role: "user" | "assistant"; content: string }[],
   callbacks: APICallbacks,
-  options?: { profileId?: string; skillId?: string }
-): Promise<void> {
+  options?: { profileId?: string; skillId?: string; threadId?: string }
+): Promise<{ threadId?: string }> {
+  let resultThreadId: string | undefined;
   const response = await fetch(`${AGENT_SERVER_URL}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -25,12 +26,13 @@ export async function sendChatMessage(
       messages,
       profileId: options?.profileId,
       skillId: options?.skillId,
+      threadId: options?.threadId,
     }),
   });
 
   if (!response.ok || !response.body) {
     callbacks.onError(`HTTP ${response.status}`);
-    return;
+    return { threadId: undefined };
   }
 
   const reader = response.body.getReader();
@@ -59,6 +61,9 @@ export async function sendChatMessage(
             case "error":
               callbacks.onError(event.message);
               break;
+            case "thread":
+              resultThreadId = event.threadId;
+              break;
             case "done":
               callbacks.onDone();
               break;
@@ -71,6 +76,7 @@ export async function sendChatMessage(
   }
 
   callbacks.onDone();
+  return { threadId: resultThreadId };
 }
 
 export async function fetchDocuments(query?: string, dir?: string) {
@@ -159,5 +165,27 @@ export async function setActiveProfile(profileId: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ profileId }),
   });
+  return res.json();
+}
+
+// ── Thread APIs ──
+
+export async function fetchThreads() {
+  const res = await fetch(`${AGENT_SERVER_URL}/threads`);
+  return res.json();
+}
+
+export async function createThread() {
+  const res = await fetch(`${AGENT_SERVER_URL}/threads`, { method: "POST" });
+  return res.json();
+}
+
+export async function deleteThreadRequest(id: string) {
+  const res = await fetch(`${AGENT_SERVER_URL}/threads/${id}`, { method: "DELETE" });
+  return res.json();
+}
+
+export async function fetchThreadMessages(id: string) {
+  const res = await fetch(`${AGENT_SERVER_URL}/threads/${id}/messages`);
   return res.json();
 }

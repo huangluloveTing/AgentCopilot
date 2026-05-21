@@ -1,0 +1,33 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - heading "知识库" [level=2] [ref=e7]
+      - generic [ref=e8]:
+        - textbox "搜索文档..." [ref=e9]
+        - generic [ref=e10]:
+          - button "全部" [ref=e11]
+          - button "note" [ref=e12]
+          - button "spec" [ref=e13]
+          - button "decision" [ref=e14]
+          - button "research" [ref=e15]
+          - button "daily" [ref=e16]
+      - paragraph [ref=e18]: 暂无文档
+  - main [ref=e19]:
+    - generic [ref=e20]:
+      - heading "AgentCopilot" [level=1] [ref=e22]
+      - generic [ref=e24]:
+        - paragraph [ref=e25]: AgentCopilot
+        - paragraph [ref=e26]: 开始对话，知识会被自动沉淀为文档
+        - generic [ref=e27]:
+          - paragraph [ref=e28]: /save <type> — 手动保存文档
+          - paragraph [ref=e29]: /research — 启动调研
+          - paragraph [ref=e30]: /review — 代码审查
+          - paragraph [ref=e31]: /translate — 翻译文本
+      - generic [ref=e33]:
+        - textbox "输入消息... Enter 发送，Shift+Enter 换行" [ref=e34]
+        - button "发送" [disabled] [ref=e35]
+  - complementary [ref=e36]:
+    - generic [ref=e37]:
+      - button "文档预览" [ref=e38]
+      - button "设置" [ref=e39]
+    - paragraph [ref=e42]: 选择文件以预览

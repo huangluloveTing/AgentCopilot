@@ -4,20 +4,28 @@ use std::time::Duration;
 const AGENT_SERVER_PORT: u16 = 9527;
 
 pub fn spawn_agent_server() -> Option<Child> {
-    // Resolve the server directory relative to the Cargo manifest
     let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
-    let project_root = std::path::Path::new(&manifest_dir)
-        .parent()  // src-tauri/
-        .and_then(|p| p.parent())  // desktop/
-        .and_then(|p| p.parent())  // apps/
-        .and_then(|p| p.parent()); // project root
+    let manifest = std::path::Path::new(&manifest_dir);
 
-    let server_dir = project_root.map(|p| p.join("apps").join("server"));
+    // Try multiple paths to find the server directory
+    let candidates = vec![
+        // Path 1: From src-tauri/, go up to desktop/ then over to apps/server/
+        manifest.join("..").join("..").join("..").join("apps").join("server"),
+        // Path 2: From src-tauri/, go up 2 levels then ../server/
+        manifest.join("..").join("..").join("server"),
+        // Path 3: From cwd (which is src-tauri/ in dev mode)
+        manifest.join("..").join("..").join("..").join("..").join("apps").join("server"),
+    ];
+
+    let server_dir = candidates.iter().find(|p| p.exists());
 
     let server_dir = match server_dir {
-        Some(dir) if dir.exists() => dir,
-        _ => {
-            eprintln!("[AgentCopilot] Server directory not found");
+        Some(dir) => dir,
+        None => {
+            eprintln!("[AgentCopilot] Server directory not found. Tried:");
+            for c in &candidates {
+                eprintln!("  {}", c.display());
+            }
             return None;
         }
     };

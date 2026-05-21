@@ -22,6 +22,7 @@ function initSchema(db: Database): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS sessions (
       id TEXT PRIMARY KEY,
+      title TEXT NOT NULL DEFAULT '新会话',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -49,6 +50,70 @@ function initSchema(db: Database): void {
     );
   `);
 }
+
+// ── Thread operations ──
+
+export interface ThreadRow {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export function listThreads(): ThreadRow[] {
+  const d = getMemoryDb();
+  return d
+    .query("SELECT id, title, created_at, updated_at FROM sessions ORDER BY updated_at DESC")
+    .all() as ThreadRow[];
+}
+
+export function createThread(id?: string): ThreadRow {
+  const d = getMemoryDb();
+  const threadId = id || `thread-${Date.now()}`;
+  d.run("INSERT INTO sessions (id) VALUES (?)", [threadId]);
+  return d
+    .query("SELECT id, title, created_at, updated_at FROM sessions WHERE id = ?")
+    .get(threadId) as ThreadRow;
+}
+
+export function updateThreadTitle(id: string, title: string): void {
+  const d = getMemoryDb();
+  d.run("UPDATE sessions SET title = ?, updated_at = datetime('now') WHERE id = ?", [title, id]);
+}
+
+export function deleteThread(id: string): void {
+  const d = getMemoryDb();
+  d.run("DELETE FROM conversation_turns WHERE session_id = ?", [id]);
+  d.run("DELETE FROM sessions WHERE id = ?", [id]);
+}
+
+// ── Message operations ──
+
+export interface MessageRow {
+  id: number;
+  session_id: string;
+  role: string;
+  content: string;
+  created_at: string;
+}
+
+export function getMessages(threadId: string): MessageRow[] {
+  const d = getMemoryDb();
+  return d
+    .query("SELECT id, session_id, role, content, created_at FROM conversation_turns WHERE session_id = ? ORDER BY id ASC")
+    .all(threadId) as MessageRow[];
+}
+
+export function saveMessage(threadId: string, role: string, content: string): void {
+  const d = getMemoryDb();
+  d.run(
+    "INSERT INTO conversation_turns (session_id, role, content) VALUES (?, ?, ?)",
+    [threadId, role, content]
+  );
+  d.run("UPDATE sessions SET updated_at = datetime('now') WHERE id = ?", [threadId]);
+}
+
+// ── User preferences ──
 
 export interface BehaviorEntry {
   action: string;

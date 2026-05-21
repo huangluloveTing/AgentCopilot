@@ -1,24 +1,19 @@
 import { useState, useEffect, useCallback } from "react";
+import { Input, Tag, Typography, Empty } from "antd";
+import { SearchOutlined } from "@ant-design/icons";
 import { fetchDocuments } from "../../api/client";
+import type { DocEntry } from "../layout/AppShell";
 
-interface DocEntry {
-  frontmatter: {
-    id: string;
-    title: string;
-    summary: string;
-    type: string;
-    tags: string[];
-    created: string;
-    updated: string;
-  };
-  path: string;
-}
+const { Text } = Typography;
+
+const DOC_TYPES = ["note", "spec", "decision", "research", "daily"] as const;
 
 interface Props {
   onSelect?: (entry: DocEntry) => void;
+  refreshKey?: number;
 }
 
-export function DocumentTree({ onSelect }: Props) {
+export function DocumentTree({ onSelect, refreshKey = 0 }: Props) {
   const [entries, setEntries] = useState<DocEntry[]>([]);
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
@@ -26,9 +21,7 @@ export function DocumentTree({ onSelect }: Props) {
   const load = useCallback(async () => {
     try {
       const res = await fetchDocuments(query);
-      if (res.success) {
-        setEntries(res.data || []);
-      }
+      if (res.success) setEntries(res.data || []);
     } catch {
       // Server not available
     }
@@ -36,78 +29,113 @@ export function DocumentTree({ onSelect }: Props) {
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, refreshKey]);
 
   const filtered = typeFilter
     ? entries.filter((e) => e.frontmatter.type === typeFilter)
     : entries;
 
-  const types = ["note", "spec", "decision", "research", "daily"];
-
   return (
-    <div className="flex flex-col h-full">
-      <header className="h-12 shrink-0 flex items-center px-4 border-b border-[var(--color-border)]">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+    <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
+      <div
+        style={{
+          height: 48,
+          display: "flex",
+          alignItems: "center",
+          padding: "0 12px",
+          borderBottom: "1px solid rgba(56, 189, 248, 0.12)",
+          flexShrink: 0,
+        }}
+      >
+        <Text
+          strong
+          style={{
+            fontSize: 11,
+            textTransform: "uppercase",
+            letterSpacing: "0.05em",
+            color: "#7d8590",
+          }}
+        >
           知识库
-        </h2>
-      </header>
+        </Text>
+      </div>
 
-      <div className="p-2 space-y-2">
-        <input
-          className="w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1 text-xs outline-none focus:border-[var(--color-accent)]"
+      <div style={{ padding: "8px 12px", flexShrink: 0 }}>
+        <Input
+          size="small"
           placeholder="搜索文档..."
+          prefix={<SearchOutlined style={{ color: "#7d8590" }} />}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          allowClear
+          style={{
+            background: "#0f141e",
+            borderColor: "rgba(56, 189, 248, 0.12)",
+            color: "#e6edf3",
+          }}
         />
-        <div className="flex flex-wrap gap-1">
-          <button
-            className={`text-xs px-2 py-0.5 rounded transition-colors ${
-              !typeFilter
-                ? "bg-[var(--color-accent)] text-white"
-                : "bg-[var(--color-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-            }`}
+        <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 4 }}>
+          <Tag
+            style={{ cursor: "pointer", fontSize: 11 }}
+            color={!typeFilter ? "blue" : undefined}
             onClick={() => setTypeFilter("")}
           >
             全部
-          </button>
-          {types.map((t) => (
-            <button
+          </Tag>
+          {DOC_TYPES.map((t) => (
+            <Tag
               key={t}
-              className={`text-xs px-2 py-0.5 rounded transition-colors ${
-                typeFilter === t
-                  ? "bg-[var(--color-accent)] text-white"
-                  : "bg-[var(--color-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-              }`}
+              style={{ cursor: "pointer", fontSize: 11 }}
+              color={typeFilter === t ? "blue" : undefined}
               onClick={() => setTypeFilter(typeFilter === t ? "" : t)}
             >
               {t}
-            </button>
+            </Tag>
           ))}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-2 pb-2">
+      <div style={{ flex: 1, overflow: "auto", padding: "4px 12px" }}>
         {filtered.length === 0 ? (
-          <p className="text-xs text-[var(--color-text-muted)] p-2">
-            {query ? "无匹配结果" : "暂无文档"}
-          </p>
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                {query ? "无匹配结果" : "暂无文档"}
+              </Text>
+            }
+            style={{ marginTop: 32 }}
+          />
         ) : (
-          <ul className="space-y-0.5">
-            {filtered.map((entry) => (
-              <li
-                key={entry.frontmatter.id}
-                className="rounded px-2 py-1.5 cursor-pointer hover:bg-[var(--color-bg)] transition-colors"
-                onClick={() => onSelect?.(entry)}
-              >
-                <p className="text-xs font-medium truncate">
+          filtered.map((entry) => (
+            <div
+              key={entry.frontmatter.id}
+              onClick={() => onSelect?.(entry)}
+              style={{
+                padding: "6px 8px",
+                borderRadius: 6,
+                cursor: "pointer",
+                marginBottom: 2,
+                transition: "background 150ms",
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLElement).style.background =
+                  "rgba(56,189,248,0.08)";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLElement).style.background = "transparent";
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <Tag style={{ fontSize: 10, lineHeight: "18px", padding: "0 4px" }}>
+                  {entry.frontmatter.type}
+                </Tag>
+                <Text style={{ fontSize: 12 }} ellipsis>
                   {entry.frontmatter.title}
-                </p>
-                <p className="text-xs text-[var(--color-text-muted)] truncate mt-0.5">
-                  {entry.frontmatter.summary}
-                </p>
-              </li>
-            ))}
-          </ul>
+                </Text>
+              </div>
+            </div>
+          ))
         )}
       </div>
     </div>

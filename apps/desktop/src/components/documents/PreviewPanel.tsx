@@ -1,17 +1,9 @@
 import { useState, useEffect } from "react";
+import { Typography, Tag, Space } from "antd";
+import type { DocEntry } from "../layout/AppShell";
+import { MarkdownRenderer } from "../shared/MarkdownRenderer";
 
-interface DocEntry {
-  frontmatter: {
-    id: string;
-    title: string;
-    summary: string;
-    type: string;
-    tags: string[];
-    created: string;
-    updated: string;
-  };
-  path: string;
-}
+const { Title, Text } = Typography;
 
 interface Props {
   entry: DocEntry | null;
@@ -31,9 +23,7 @@ export function PreviewPanel({ entry }: Props) {
           `http://localhost:9527/documents/${entry!.frontmatter.id}`
         );
         const data = await res.json();
-        if (data.success) {
-          setContent(data.data.content);
-        }
+        if (data.success) setContent(data.data.content);
       } catch {
         setContent("加载失败");
       }
@@ -43,29 +33,50 @@ export function PreviewPanel({ entry }: Props) {
 
   if (!entry) {
     return (
-      <div className="flex items-center justify-center h-full text-sm text-[var(--color-text-muted)]">
-        <p>选择文件以预览</p>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          height: "100%",
+        }}
+      >
+        <Text type="secondary" style={{ fontSize: 13 }}>
+          选择文件以预览
+        </Text>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-full">
-      <header className="shrink-0 p-4 border-b border-[var(--color-border)] space-y-1">
-        <h3 className="text-sm font-semibold">{entry.frontmatter.title}</h3>
-        <p className="text-xs text-[var(--color-text-muted)]">
+    <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
+      <div
+        style={{
+          padding: 16,
+          borderBottom: "1px solid rgba(56, 189, 248, 0.12)",
+          flexShrink: 0,
+        }}
+      >
+        <Title level={5} style={{ margin: 0, color: "#e6edf3" }}>
+          {entry.frontmatter.title}
+        </Title>
+        <Text type="secondary" style={{ fontSize: 12, display: "block", marginTop: 4 }}>
           {entry.frontmatter.summary}
-        </p>
-        <div className="flex gap-2 text-xs text-[var(--color-text-muted)]">
-          <span>{entry.frontmatter.type}</span>
-          <span>
+        </Text>
+        <Space size={8} style={{ marginTop: 8 }}>
+          <Tag>{entry.frontmatter.type}</Tag>
+          <Text type="secondary" style={{ fontSize: 11 }}>
             {new Date(entry.frontmatter.updated).toLocaleDateString("zh-CN")}
-          </span>
-        </div>
-      </header>
-      <div className="flex-1 overflow-y-auto p-4">
-        <div className="text-sm leading-relaxed whitespace-pre-wrap">
-          {content || "加载中..."}
+          </Text>
+        </Space>
+      </div>
+      <div style={{ flex: 1, overflow: "auto", padding: 16 }}>
+        <div style={{ fontSize: 14, lineHeight: 1.7 }}>
+          {content ? (
+            <MarkdownRenderer content={content} />
+          ) : (
+            <Text type="secondary">加载中...</Text>
+          )}
         </div>
       </div>
     </div>

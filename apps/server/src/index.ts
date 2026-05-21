@@ -4,6 +4,7 @@ import { chatRoutes } from "./routes/chat";
 import { documentRoutes } from "./routes/documents";
 import { skillRoutes } from "./routes/skills";
 import { profileRoutes } from "./routes/profiles";
+import { threadRoutes } from "./routes/threads";
 
 const app = new Hono();
 
@@ -13,6 +14,7 @@ app.route("/chat", chatRoutes);
 app.route("/documents", documentRoutes);
 app.route("/skills", skillRoutes);
 app.route("/profiles", profileRoutes);
+app.route("/threads", threadRoutes);
 
 app.get("/health", (c) => c.json({ status: "ok" }));
 
@@ -23,4 +25,5 @@ console.log(`[AgentCopilot] Server starting on port ${port}...`);
 export default {
   port,
   fetch: app.fetch,
+  idleTimeout: 120, // 2 minutes — SSE streams can be idle during LLM generation
 };

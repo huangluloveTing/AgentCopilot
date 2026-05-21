@@ -32,13 +32,19 @@ fn main() {
             child: Mutex::new(None),
         })
         .setup(|app| {
-            let child = server::spawn_agent_server();
+            let handle = app.handle().clone();
 
-            if let Some(child) = child {
-                if let Ok(mut guard) = app.state::<ServerState>().child.lock() {
-                    *guard = Some(child);
+            // Spawn server in background thread — don't block the UI
+            std::thread::spawn(move || {
+                let child = server::spawn_agent_server();
+                if let Some(child) = child {
+                    if let Some(state) = handle.try_state::<ServerState>() {
+                        if let Ok(mut guard) = state.child.lock() {
+                            *guard = Some(child);
+                        }
+                    }
                 }
-            }
+            });
 
             Ok(())
         })

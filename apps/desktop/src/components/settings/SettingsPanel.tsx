@@ -1,5 +1,23 @@
 import { useState, useEffect, useCallback } from "react";
 import {
+  Card,
+  Button,
+  Form,
+  Input,
+  Select,
+  Typography,
+  Empty,
+  Popconfirm,
+  Space,
+  Tag,
+  message,
+} from "antd";
+import {
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+} from "@ant-design/icons";
+import {
   fetchProfiles,
   createProfile,
   updateProfile,
@@ -8,21 +26,21 @@ import {
 } from "../../api/client";
 import type { LLMProfile } from "../../types";
 
-const EMPTY_FORM: FormData = {
-  label: "",
-  provider: "anthropic",
-  apiKey: "",
-  baseUrl: "https://api.anthropic.com",
-  model: "",
-};
+const { Text } = Typography;
 
-interface FormData {
+interface FormValues {
   label: string;
   provider: "anthropic" | "openai" | "openai-compatible";
   apiKey: string;
   baseUrl: string;
   model: string;
 }
+
+const PROVIDER_OPTIONS = [
+  { value: "anthropic", label: "Anthropic" },
+  { value: "openai", label: "OpenAI" },
+  { value: "openai-compatible", label: "OpenAI Compatible" },
+];
 
 const PROVIDER_DEFAULTS: Record<string, string> = {
   anthropic: "https://api.anthropic.com",
@@ -32,11 +50,9 @@ const PROVIDER_DEFAULTS: Record<string, string> = {
 
 export function SettingsPanel() {
   const [profiles, setProfiles] = useState<LLMProfile[]>([]);
-  const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormData>({ ...EMPTY_FORM });
-  const [errors, setErrors] = useState<string[]>([]);
-  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [form] = Form.useForm<FormValues>();
+  const [messageApi, contextHolder] = message.useMessage();
 
   const load = useCallback(async () => {
     try {
@@ -44,8 +60,6 @@ export function SettingsPanel() {
       if (res.success) setProfiles(res.data || []);
     } catch {
       // Server not available
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -55,78 +69,58 @@ export function SettingsPanel() {
 
   function startAdd() {
     setEditingId("__new__");
-    setForm({ ...EMPTY_FORM });
-    setErrors([]);
+    form.resetFields();
+    form.setFieldsValue({
+      provider: "anthropic",
+      baseUrl: "https://api.anthropic.com",
+    });
   }
 
   function startEdit(profile: LLMProfile) {
     setEditingId(profile.id);
-    setForm({
+    form.setFieldsValue({
       label: profile.label,
       provider: profile.provider,
       apiKey: profile.apiKey,
       baseUrl: profile.baseUrl,
       model: profile.model,
     });
-    setErrors([]);
   }
 
   function cancelEdit() {
     setEditingId(null);
-    setForm({ ...EMPTY_FORM });
-    setErrors([]);
-  }
-
-  function setField<K extends keyof FormData>(key: K, value: FormData[K]) {
-    setForm((prev) => {
-      const next = { ...prev, [key]: value };
-      if (key === "provider" && !prev.baseUrl) {
-        next.baseUrl = PROVIDER_DEFAULTS[value] || "";
-      }
-      return next;
-    });
-  }
-
-  function validate(): string[] {
-    const errs: string[] = [];
-    if (!form.label.trim()) errs.push("Label is required");
-    if (!form.model.trim()) errs.push("Model is required");
-    if (!form.apiKey.trim()) errs.push("API Key is required");
-    return errs;
+    form.resetFields();
   }
 
   async function handleSave() {
-    const errs = validate();
-    if (errs.length > 0) {
-      setErrors(errs);
-      return;
-    }
-
     try {
+      const values = await form.validateFields();
       if (editingId === "__new__") {
-        await createProfile(form);
+        await createProfile(values);
+        messageApi.success("Profile created");
       } else if (editingId) {
-        await updateProfile(editingId, form);
+        await updateProfile(editingId, values);
+        messageApi.success("Profile updated");
       }
       setEditingId(null);
-      setForm({ ...EMPTY_FORM });
+      form.resetFields();
       await load();
-    } catch (e) {
-      setErrors([e instanceof Error ? e.message : "Save failed"]);
+    } catch {
+      // Validation failed — Form handles error display
     }
   }
 
   async function handleDelete(id: string) {
     try {
       await deleteProfile(id);
-      setDeleteConfirmId(null);
+      messageApi.success("Profile deleted");
       if (editingId === id) {
         setEditingId(null);
-        setForm({ ...EMPTY_FORM });
+        form.resetFields();
       }
       await load();
-    } catch (e) {
-      setErrors([e instanceof Error ? e.message : "Delete failed"]);
+    } catch {
+      messageApi.error("Delete failed");
     }
   }
 
@@ -135,209 +129,218 @@ export function SettingsPanel() {
       await setActiveProfile(id);
       await load();
     } catch {
-      // ignore
+      messageApi.error("Failed to switch profile");
     }
   }
 
   const activeProfile = profiles.find((p) => p.default) || profiles[0];
 
-  if (loading) {
-    return (
-      <div className="p-4 text-sm text-[var(--color-text-muted)]">加载中...</div>
-    );
-  }
-
   return (
-    <div className="flex flex-col h-full">
-      <header className="h-12 shrink-0 flex items-center px-4 border-b border-[var(--color-border)]">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+    <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
+      {contextHolder}
+      <div
+        style={{
+          height: 48,
+          display: "flex",
+          alignItems: "center",
+          padding: "0 16px",
+          borderBottom: "1px solid rgba(56, 189, 248, 0.12)",
+          flexShrink: 0,
+        }}
+      >
+        <Text
+          strong
+          style={{
+            fontSize: 11,
+            textTransform: "uppercase",
+            letterSpacing: "0.05em",
+            color: "#7d8590",
+          }}
+        >
           LLM 配置
-        </h2>
-      </header>
+        </Text>
+      </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div style={{ flex: 1, overflow: "auto", padding: 16 }}>
         {/* Profile List */}
         {profiles.length > 0 && (
-          <section className="space-y-2">
+          <Space orientation="vertical" size={8} style={{ width: "100%", marginBottom: 16 }}>
             {profiles.map((p) => (
-              <div
+              <Card
                 key={p.id}
-                className={`rounded-lg border px-3 py-2 text-sm transition-colors ${
-                  p.id === activeProfile?.id
-                    ? "border-[var(--color-accent)] bg-[var(--color-accent)]/5"
-                    : "border-[var(--color-border)]"
-                }`}
+                size="small"
+                style={{
+                  background:
+                    p.id === activeProfile?.id
+                      ? "rgba(56, 189, 248, 0.08)"
+                      : "rgba(15, 20, 30, 0.7)",
+                  borderColor:
+                    p.id === activeProfile?.id
+                      ? "#38bdf8"
+                      : "rgba(56, 189, 248, 0.12)",
+                  transition: "all 200ms ease",
+                }}
+                styles={{ body: { padding: "8px 12px" } }}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{p.label}</p>
-                    <p className="text-xs text-[var(--color-text-muted)]">
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <Text strong style={{ fontSize: 13 }}>
+                      {p.label}
+                    </Text>
+                    <br />
+                    <Text type="secondary" style={{ fontSize: 11 }}>
                       {p.provider} · {p.model}
-                    </p>
+                    </Text>
                   </div>
-                  {p.id !== activeProfile?.id && (
-                    <button
-                      className="text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] px-2"
-                      onClick={() => handleSetActive(p.id)}
+                  <Space size={4}>
+                    {p.id !== activeProfile?.id ? (
+                      <Button size="small" type="link" onClick={() => handleSetActive(p.id)}>
+                        启用
+                      </Button>
+                    ) : (
+                      <Tag color="blue" style={{ margin: 0 }}>
+                        当前
+                      </Tag>
+                    )}
+                    <Button
+                      size="small"
+                      type="text"
+                      icon={<EditOutlined />}
+                      onClick={() => startEdit(p)}
+                    />
+                    <Popconfirm
+                      title="确认删除？"
+                      onConfirm={() => handleDelete(p.id)}
+                      okText="确认"
+                      cancelText="取消"
                     >
-                      启用
-                    </button>
-                  )}
-                  {p.id === activeProfile?.id && (
-                    <span className="text-xs text-[var(--color-accent)] px-2">
-                      当前
-                    </span>
-                  )}
-                  <button
-                    className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-1"
-                    onClick={() => startEdit(p)}
-                  >
-                    编辑
-                  </button>
-                  <button
-                    className="text-xs text-[var(--color-text-muted)] hover:text-red-400 px-1"
-                    onClick={() => setDeleteConfirmId(p.id)}
-                  >
-                    删除
-                  </button>
+                      <Button
+                        size="small"
+                        type="text"
+                        danger
+                        icon={<DeleteOutlined />}
+                      />
+                    </Popconfirm>
+                  </Space>
                 </div>
-                {/* Delete confirmation */}
-                {deleteConfirmId === p.id && (
-                  <div className="mt-2 pt-2 border-t border-[var(--color-border)] flex gap-2 text-xs">
-                    <span className="text-[var(--color-text-muted)]">确认删除？</span>
-                    <button
-                      className="text-red-400 hover:text-red-300"
-                      onClick={() => handleDelete(p.id)}
-                    >
-                      确认
-                    </button>
-                    <button
-                      className="text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                      onClick={() => setDeleteConfirmId(null)}
-                    >
-                      取消
-                    </button>
-                  </div>
-                )}
-              </div>
+              </Card>
             ))}
-          </section>
+          </Space>
         )}
 
         {/* Empty state */}
         {profiles.length === 0 && !editingId && (
-          <div className="text-center py-8">
-            <p className="text-sm text-[var(--color-text-muted)]">
-              尚未配置任何 LLM 模型
-            </p>
-            <p className="text-xs text-[var(--color-text-muted)] mt-1">
-              添加一个 Profile 即可开始对话
-            </p>
-          </div>
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                尚未配置任何 LLM 模型
+              </Text>
+            }
+            style={{ marginTop: 32, marginBottom: 16 }}
+          >
+            <Button type="primary" icon={<PlusOutlined />} onClick={startAdd}>
+              添加 Profile
+            </Button>
+          </Empty>
         )}
 
-        {/* Add button */}
-        {!editingId && (
-          <button
-            className="w-full rounded-lg border border-dashed border-[var(--color-border)] py-3 text-sm text-[var(--color-text-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors"
+        {/* Add button (when profiles exist) */}
+        {profiles.length > 0 && !editingId && (
+          <Button
+            type="dashed"
+            block
+            icon={<PlusOutlined />}
             onClick={startAdd}
+            style={{ borderColor: "rgba(56, 189, 248, 0.25)" }}
           >
-            + 添加 Profile
-          </button>
+            添加 Profile
+          </Button>
         )}
 
         {/* Edit/Create Form */}
         {editingId && (
-          <section className="rounded-lg border border-[var(--color-accent)] p-4 space-y-3">
-            <h3 className="text-sm font-semibold">
-              {editingId === "__new__" ? "新建 Profile" : "编辑 Profile"}
-            </h3>
-
-            {errors.length > 0 && (
-              <div className="rounded bg-red-500/10 border border-red-500/20 p-2 text-xs text-red-400 space-y-1">
-                {errors.map((e, i) => (
-                  <p key={i}>{e}</p>
-                ))}
-              </div>
-            )}
-
-            <div>
-              <label className="text-xs text-[var(--color-text-muted)]">Label</label>
-              <input
-                className="w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1 text-sm mt-1 outline-none focus:border-[var(--color-accent)]"
-                placeholder="例如：Claude Opus"
-                value={form.label}
-                onChange={(e) => setField("label", e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="text-xs text-[var(--color-text-muted)]">Provider</label>
-              <select
-                className="w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1 text-sm mt-1 outline-none focus:border-[var(--color-accent)]"
-                value={form.provider}
-                onChange={(e) =>
-                  setField("provider", e.target.value as FormData["provider"])
-                }
+          <Card
+            size="small"
+            title={
+              <Text strong style={{ fontSize: 13 }}>
+                {editingId === "__new__" ? "新建 Profile" : "编辑 Profile"}
+              </Text>
+            }
+            style={{
+              borderColor: "#38bdf8",
+              background: "rgba(15, 20, 30, 0.7)",
+              backdropFilter: "blur(12px)",
+              marginTop: editingId !== "__new__" ? 16 : 0,
+            }}
+          >
+            <Form<FormValues>
+              form={form}
+              layout="vertical"
+              size="small"
+              onFinish={handleSave}
+            >
+              <Form.Item
+                name="label"
+                label="Label"
+                rules={[{ required: true, message: "Label is required" }]}
               >
-                <option value="anthropic">Anthropic</option>
-                <option value="openai">OpenAI</option>
-                <option value="openai-compatible">OpenAI Compatible</option>
-              </select>
-            </div>
+                <Input placeholder="例如：Claude Opus" />
+              </Form.Item>
 
-            <div>
-              <label className="text-xs text-[var(--color-text-muted)]">
-                API Key
-              </label>
-              <input
-                className="w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1 text-sm mt-1 outline-none focus:border-[var(--color-accent)]"
-                placeholder="sk-... 或 ${ENV_VAR}"
-                value={form.apiKey}
-                onChange={(e) => setField("apiKey", e.target.value)}
-              />
-              <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                支持 $&#123;ENV_VAR&#125; 格式引用环境变量
-              </p>
-            </div>
-
-            <div>
-              <label className="text-xs text-[var(--color-text-muted)]">
-                Base URL
-              </label>
-              <input
-                className="w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1 text-sm mt-1 outline-none focus:border-[var(--color-accent)]"
-                placeholder="https://api.anthropic.com"
-                value={form.baseUrl}
-                onChange={(e) => setField("baseUrl", e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="text-xs text-[var(--color-text-muted)]">Model</label>
-              <input
-                className="w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1 text-sm mt-1 outline-none focus:border-[var(--color-accent)]"
-                placeholder="claude-opus-4-5"
-                value={form.model}
-                onChange={(e) => setField("model", e.target.value)}
-              />
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                className="flex-1 rounded bg-[var(--color-accent)] py-1.5 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)] transition-colors"
-                onClick={handleSave}
+              <Form.Item
+                name="provider"
+                label="Provider"
+                rules={[{ required: true }]}
               >
-                保存
-              </button>
-              <button
-                className="rounded border border-[var(--color-border)] px-4 py-1.5 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
-                onClick={cancelEdit}
+                <Select
+                  options={PROVIDER_OPTIONS}
+                  onChange={(value) => {
+                    const defaultUrl = PROVIDER_DEFAULTS[value];
+                    if (defaultUrl && !form.getFieldValue("baseUrl")) {
+                      form.setFieldValue("baseUrl", defaultUrl);
+                    }
+                  }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="apiKey"
+                label="API Key"
+                rules={[{ required: true, message: "API Key is required" }]}
               >
-                取消
-              </button>
-            </div>
-          </section>
+                <Input.Password
+                  placeholder="sk-... 或 ${ENV_VAR}"
+                  visibilityToggle={{ visible: false }}
+                />
+              </Form.Item>
+
+              <Form.Item name="baseUrl" label="Base URL">
+                <Input placeholder="https://api.anthropic.com" />
+              </Form.Item>
+
+              <Form.Item
+                name="model"
+                label="Model"
+                rules={[{ required: true, message: "Model is required" }]}
+              >
+                <Input placeholder="claude-opus-4-5" />
+              </Form.Item>
+
+              <Space>
+                <Button type="primary" htmlType="submit">
+                  保存
+                </Button>
+                <Button onClick={cancelEdit}>取消</Button>
+              </Space>
+            </Form>
+          </Card>
         )}
       </div>
     </div>

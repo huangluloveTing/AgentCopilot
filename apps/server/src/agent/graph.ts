@@ -177,34 +177,43 @@ User can also use /save <type> to manually save.`,
       }
     }
 
-    // Parse suggested doc
+    // Parse suggested doc — lenient regex for varied LLM output
     const suggestMatch = fullContent.match(
-      /\[SUGGEST_DOC\]\n([\s\S]*?)\n\[\/SUGGEST_DOC\]/
+      /\[SUGGEST_DOC\]\s*([\s\S]*?)\s*\[\/SUGGEST_DOC\]/
     );
     if (suggestMatch) {
       const block = suggestMatch[1] || "";
-      const lines = block.split("\n");
+      const lines = block.split(/\r?\n/);
       const fields: Record<string, string> = {};
       let currentKey = "";
       const contentLines: string[] = [];
+      let contentStarted = false;
 
       for (const line of lines) {
-        if (/^\w+:/.test(line)) {
-          const match = line.match(/^(\w+):\s*(.+)/);
-          if (match) {
-            currentKey = match[1]!;
-            if (currentKey === "content" && match[2]!.includes("|")) {
-              fields[currentKey] = match[2]!.replace(/^\|\s*/, "");
+        const fieldMatch = line.match(/^(\w+):\s*(.*)/);
+        if (fieldMatch && !contentStarted) {
+          currentKey = fieldMatch[1]!;
+          const value = fieldMatch[2] || "";
+
+          if (currentKey === "content") {
+            // If value starts with |, it's a pipe-delimited block
+            // Otherwise the value itself is the content start
+            if (value.startsWith("|")) {
+              contentLines.push(value.slice(1).trimStart());
             } else {
-              fields[currentKey] = match[2]!;
+              contentLines.push(value);
             }
+            contentStarted = true;
+          } else {
+            fields[currentKey] = value;
           }
-        } else if (currentKey === "content") {
+        } else if (contentStarted && currentKey === "content") {
           contentLines.push(line);
         }
       }
 
-      if (fields["title"] && fields["summary"] && fields["content"]) {
+      const content = contentLines.join("\n").trim();
+      if (fields["title"] && fields["summary"] && content) {
         yield {
           type: "suggest",
           doc: {
@@ -212,7 +221,7 @@ User can also use /save <type> to manually save.`,
             summary: fields["summary"]!,
             type: (fields["type"] as SuggestedDoc["type"]) || "note",
             dir: fields["dir"] || "notes",
-            content: fields["content"]! + "\n" + contentLines.join("\n"),
+            content,
           },
         };
       }
