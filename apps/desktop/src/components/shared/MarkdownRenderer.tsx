@@ -26,7 +26,7 @@ const components: Partial<Components> = {
       return (
         <code
           style={{
-            background: "rgba(56, 189, 248, 0.1)",
+            background: "#e0f2fe",
             borderRadius: 3,
             padding: "1px 5px",
             fontSize: "0.9em",
@@ -45,7 +45,7 @@ const components: Partial<Components> = {
         {match?.[1] && (
           <div
             style={{
-              background: "rgba(56, 189, 248, 0.12)",
+              background: "#e2e8f0",
               padding: "2px 12px",
               fontSize: 11,
               color: "#7dd3fc",
@@ -122,7 +122,7 @@ const components: Partial<Components> = {
     return (
       <th
         style={{
-          borderBottom: "2px solid rgba(56, 189, 248, 0.3)",
+          borderBottom: "2px solid #cbd5e1",
           padding: "6px 12px",
           textAlign: "left",
           fontWeight: 600,
@@ -137,7 +137,7 @@ const components: Partial<Components> = {
     return (
       <td
         style={{
-          borderBottom: "1px solid rgba(56, 189, 248, 0.12)",
+          borderBottom: "1px solid #e2e8f0",
           padding: "4px 12px",
         }}
       >
@@ -151,7 +151,7 @@ const components: Partial<Components> = {
       <hr
         style={{
           border: "none",
-          borderTop: "1px solid rgba(56, 189, 248, 0.15)",
+          borderTop: "1px solid #e2e8f0",
           margin: "12px 0",
         }}
       />

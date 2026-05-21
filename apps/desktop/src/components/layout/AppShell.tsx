@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { Layout, Modal } from "antd";
+import { SettingOutlined } from "@ant-design/icons";
 import { ChatPanel } from "../chat/ChatPanel";
 import { DocumentTree } from "../documents/DocumentTree";
 import { PreviewPanel } from "../documents/PreviewPanel";
@@ -26,8 +27,9 @@ type LeftTab = "threads" | "knowledge";
 export function AppShell() {
   const [leftTab, setLeftTab] = useState<LeftTab>("threads");
   const [selectedDoc, setSelectedDoc] = useState<DocEntry | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [docModalOpen, setDocModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
 
   // Thread state
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export function AppShell() {
 
   const handleSelectDoc = useCallback((entry: DocEntry) => {
     setSelectedDoc(entry);
-    setModalOpen(true);
+    setDocModalOpen(true);
   }, []);
 
   const handleRefreshDocuments = useCallback(() => {
@@ -56,14 +58,12 @@ export function AppShell() {
       <Sider
         width={260}
         style={{
-          background: "rgba(15, 20, 30, 0.7)",
-          backdropFilter: "blur(12px)",
-          borderRight: "1px solid rgba(56, 189, 248, 0.12)",
+          background: "#ffffff",
+          borderRight: "1px solid #e2e8f0",
         }}
       >
         <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
-          {/* Tab bar */}
-          <div style={{ display: "flex", borderBottom: "1px solid rgba(56,189,248,0.12)" }}>
+          <div style={{ display: "flex", borderBottom: "1px solid #e2e8f0" }}>
             {(["threads", "knowledge"] as const).map((tab) => (
               <button
                 key={tab}
@@ -73,13 +73,10 @@ export function AppShell() {
                   background: "none",
                   border: "none",
                   borderBottom: leftTab === tab
-                    ? "2px solid transparent"
+                    ? "2px solid #38bdf8"
                     : "2px solid transparent",
-                  borderImage: leftTab === tab
-                    ? "linear-gradient(90deg, #38bdf8, #0ea5e9) 1"
-                    : undefined,
-                  color: leftTab === tab ? "#38bdf8" : "#7d8590",
-                  fontSize: 11,
+                  color: leftTab === tab ? "#38bdf8" : "#94a3b8",
+                  fontSize: 12,
                   fontWeight: leftTab === tab ? 600 : 400,
                   cursor: "pointer",
                   padding: "10px 0",
@@ -90,8 +87,6 @@ export function AppShell() {
               </button>
             ))}
           </div>
-
-          {/* Tab content */}
           <div style={{ flex: 1, overflow: "hidden" }}>
             {leftTab === "threads" ? (
               <ThreadList
@@ -110,37 +105,60 @@ export function AppShell() {
         </div>
       </Sider>
 
-      <Content style={{ display: "flex", flexDirection: "column" }}>
-        <ChatPanel
-          onNavigateToSettings={() => {}}
-          onDocumentSaved={handleRefreshDocuments}
-          threadId={activeThreadId}
-        />
+      <Content style={{ display: "flex", flexDirection: "column", background: "#f8fafc" }}>
+        {/* Header: title + settings gear */}
+        <div style={{
+          height: 48,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 16px",
+          borderBottom: "1px solid #e2e8f0",
+          background: "#ffffff",
+          flexShrink: 0,
+        }}>
+          <span style={{ fontSize: 14, fontWeight: 600, color: "#1e293b" }}>
+            AgentCopilot
+          </span>
+          <SettingOutlined
+            style={{ fontSize: 16, color: "#64748b", cursor: "pointer" }}
+            onClick={() => setSettingsModalOpen(true)}
+          />
+        </div>
+
+        <div style={{ flex: 1, overflow: "hidden" }}>
+          <ChatPanel
+            onNavigateToSettings={() => setSettingsModalOpen(true)}
+            onDocumentSaved={handleRefreshDocuments}
+            threadId={activeThreadId}
+          />
+        </div>
       </Content>
 
-      <Sider
-        width={400}
-        style={{
-          background: "rgba(15, 20, 30, 0.7)",
-          backdropFilter: "blur(12px)",
-          borderLeft: "1px solid rgba(56, 189, 248, 0.12)",
-        }}
-      >
-        <SettingsPanel />
-      </Sider>
-
+      {/* Document preview Modal */}
       <Modal
         title={selectedDoc?.frontmatter.title}
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
+        open={docModalOpen}
+        onCancel={() => setDocModalOpen(false)}
         footer={null}
         width={720}
         style={{ top: 40 }}
-        styles={{
-          body: { maxHeight: "calc(100vh - 200px)", overflow: "auto", padding: 16 },
-        }}
+        styles={{ body: { maxHeight: "calc(100vh - 200px)", overflow: "auto", padding: 16 } }}
       >
         {selectedDoc && <PreviewPanel entry={selectedDoc} />}
+      </Modal>
+
+      {/* Settings Modal */}
+      <Modal
+        title="LLM 配置"
+        open={settingsModalOpen}
+        onCancel={() => setSettingsModalOpen(false)}
+        footer={null}
+        width={640}
+        style={{ top: 40 }}
+        styles={{ body: { maxHeight: "calc(100vh - 200px)", overflow: "auto", padding: 0 } }}
+      >
+        <SettingsPanel />
       </Modal>
     </Layout>
   );

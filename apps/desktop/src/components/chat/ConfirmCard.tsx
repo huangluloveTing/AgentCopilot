@@ -23,7 +23,7 @@ export function ConfirmCard({ doc, onConfirm, onDismiss }: Props) {
       style={{
         maxWidth: 520,
         borderColor: "#38bdf8",
-        background: "rgba(15, 20, 30, 0.7)",
+        background: "#ffffff",
         backdropFilter: "blur(12px)",
       }}
       actions={[

@@ -69,7 +69,7 @@ export function ThreadList({ activeId, onSelect, onCreate, refreshKey }: Props) 
           alignItems: "center",
           justifyContent: "space-between",
           padding: "0 12px",
-          borderBottom: "1px solid rgba(56, 189, 248, 0.12)",
+          borderBottom: "1px solid #e2e8f0",
           flexShrink: 0,
         }}
       >
@@ -111,7 +111,7 @@ export function ThreadList({ activeId, onSelect, onCreate, refreshKey }: Props) 
               borderRadius: 6,
               cursor: "pointer",
               marginBottom: 2,
-              background: t.id === activeId ? "rgba(56,189,248,0.1)" : "transparent",
+              background: t.id === activeId ? "#e0f2fe" : "transparent",
               transition: "background 150ms",
             }}
             onMouseEnter={(e) => {

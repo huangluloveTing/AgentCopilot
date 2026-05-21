@@ -144,7 +144,7 @@ export function SettingsPanel() {
           display: "flex",
           alignItems: "center",
           padding: "0 16px",
-          borderBottom: "1px solid rgba(56, 189, 248, 0.12)",
+          borderBottom: "1px solid #e2e8f0",
           flexShrink: 0,
         }}
       >
@@ -172,12 +172,12 @@ export function SettingsPanel() {
                 style={{
                   background:
                     p.id === activeProfile?.id
-                      ? "rgba(56, 189, 248, 0.08)"
-                      : "rgba(15, 20, 30, 0.7)",
+                      ? "#f1f5f9"
+                      : "#ffffff",
                   borderColor:
                     p.id === activeProfile?.id
                       ? "#38bdf8"
-                      : "rgba(56, 189, 248, 0.12)",
+                      : "#e2e8f0",
                   transition: "all 200ms ease",
                 }}
                 styles={{ body: { padding: "8px 12px" } }}
@@ -258,7 +258,7 @@ export function SettingsPanel() {
             block
             icon={<PlusOutlined />}
             onClick={startAdd}
-            style={{ borderColor: "rgba(56, 189, 248, 0.25)" }}
+            style={{ borderColor: "#e2e8f0" }}
           >
             添加 Profile
           </Button>
@@ -275,7 +275,7 @@ export function SettingsPanel() {
             }
             style={{
               borderColor: "#38bdf8",
-              background: "rgba(15, 20, 30, 0.7)",
+              background: "#ffffff",
               backdropFilter: "blur(12px)",
               marginTop: editingId !== "__new__" ? 16 : 0,
             }}

@@ -164,19 +164,6 @@ export function ChatPanel({ onNavigateToSettings, onDocumentSaved, threadId }: P
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <div
-        style={{
-          height: 48,
-          display: "flex",
-          alignItems: "center",
-          padding: "0 16px",
-          borderBottom: "1px solid rgba(56, 189, 248, 0.12)",
-          flexShrink: 0,
-        }}
-      >
-        <Text strong style={{ fontSize: 14 }}>AgentCopilot</Text>
-      </div>
-
       <div style={{ flex: 1, overflow: "auto", padding: "16px" }}>
         {messages.length === 0 && !showGating && (
           <div style={{ textAlign: "center", marginTop: 80 }}>
@@ -205,7 +192,7 @@ export function ChatPanel({ onNavigateToSettings, onDocumentSaved, threadId }: P
               padding: 24,
               borderRadius: 8,
               border: "1px solid #38bdf8",
-              background: "rgba(15, 20, 30, 0.7)",
+              background: "#ffffff",
               backdropFilter: "blur(12px)",
               textAlign: "center",
             }}
@@ -248,9 +235,9 @@ export function ChatPanel({ onNavigateToSettings, onDocumentSaved, threadId }: P
                         color: "#fff",
                       }
                     : {
-                        background: "#0f141e",
-                        border: "1px solid rgba(56, 189, 248, 0.12)",
-                        color: "#e6edf3",
+                        background: "#f1f5f9",
+                        border: "1px solid #e2e8f0",
+                        color: "#1e293b",
                       }),
                 }}
               >
@@ -281,7 +268,7 @@ export function ChatPanel({ onNavigateToSettings, onDocumentSaved, threadId }: P
         style={{
           flexShrink: 0,
           padding: "12px 16px",
-          borderTop: "1px solid rgba(56, 189, 248, 0.12)",
+          borderTop: "1px solid #e2e8f0",
         }}
       >
         <Space.Compact style={{ width: "100%" }}>
@@ -297,9 +284,9 @@ export function ChatPanel({ onNavigateToSettings, onDocumentSaved, threadId }: P
               }
             }}
             style={{
-              background: "#0f141e",
-              borderColor: "rgba(56, 189, 248, 0.12)",
-              color: "#e6edf3",
+              background: "#f1f5f9",
+              borderColor: "#e2e8f0",
+              color: "#1e293b",
             }}
           />
           <Button

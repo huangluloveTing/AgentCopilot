@@ -5,20 +5,20 @@ export default function App() {
   return (
     <ConfigProvider
       theme={{
-        algorithm: theme.darkAlgorithm,
+        algorithm: theme.defaultAlgorithm,
         token: {
           colorPrimary: "#38bdf8",
-          colorPrimaryHover: "#7dd3fc",
-          colorPrimaryActive: "#0ea5e9",
-          colorBgBase: "#0a0e14",
-          colorBgContainer: "rgba(15, 20, 30, 0.7)",
-          colorBorder: "rgba(56, 189, 248, 0.12)",
-          colorBorderSecondary: "rgba(56, 189, 248, 0.08)",
+          colorPrimaryHover: "#0ea5e9",
+          colorPrimaryActive: "#0284c7",
+          colorBgBase: "#ffffff",
+          colorBgContainer: "#f8fafc",
+          colorBorder: "#e2e8f0",
+          colorBorderSecondary: "#f1f5f9",
           borderRadius: 8,
           fontFamily:
             '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-          colorText: "#e6edf3",
-          colorTextSecondary: "#7d8590",
+          colorText: "#1e293b",
+          colorTextSecondary: "#64748b",
           fontSize: 13,
         },
       }}

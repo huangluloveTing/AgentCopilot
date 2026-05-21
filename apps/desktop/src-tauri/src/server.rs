@@ -4,6 +4,13 @@ use std::time::Duration;
 const AGENT_SERVER_PORT: u16 = 9527;
 
 pub fn spawn_agent_server() -> Option<Child> {
+    // Check if server is already running on the port
+    let health_url = format!("http://localhost:{}/health", AGENT_SERVER_PORT);
+    if ureq::get(&health_url).call().is_ok() {
+        println!("[AgentCopilot] Agent Server already running on port {}", AGENT_SERVER_PORT);
+        return None;
+    }
+
     let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
     let manifest = std::path::Path::new(&manifest_dir);
 

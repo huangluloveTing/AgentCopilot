@@ -53,7 +53,7 @@ export function PreviewPanel({ entry }: Props) {
       <div
         style={{
           padding: 16,
-          borderBottom: "1px solid rgba(56, 189, 248, 0.12)",
+          borderBottom: "1px solid #e2e8f0",
           flexShrink: 0,
         }}
       >

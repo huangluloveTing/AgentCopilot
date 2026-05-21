@@ -43,7 +43,7 @@ export function DocumentTree({ onSelect, refreshKey = 0 }: Props) {
           display: "flex",
           alignItems: "center",
           padding: "0 12px",
-          borderBottom: "1px solid rgba(56, 189, 248, 0.12)",
+          borderBottom: "1px solid #e2e8f0",
           flexShrink: 0,
         }}
       >
@@ -70,7 +70,7 @@ export function DocumentTree({ onSelect, refreshKey = 0 }: Props) {
           allowClear
           style={{
             background: "#0f141e",
-            borderColor: "rgba(56, 189, 248, 0.12)",
+            borderColor: "#e2e8f0",
             color: "#e6edf3",
           }}
         />
@@ -120,7 +120,7 @@ export function DocumentTree({ onSelect, refreshKey = 0 }: Props) {
               }}
               onMouseEnter={(e) => {
                 (e.currentTarget as HTMLElement).style.background =
-                  "rgba(56,189,248,0.08)";
+                  "#f1f5f9";
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget as HTMLElement).style.background = "transparent";
